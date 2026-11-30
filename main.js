@@ -541,6 +541,27 @@ async function init() {
   renderGuides();
   updateLastUpdated();
   startAutoRefresh();
+  revealAdSlot();
+}
+
+function revealAdSlot() {
+  const slot = document.getElementById('adSlot');
+  if (!slot) return;
+  const ins = slot.querySelector('ins.adsbygoogle');
+  if (!ins) return;
+  // Reveal the slot only once AdSense has filled it; otherwise keep hidden
+  const observer = new MutationObserver(() => {
+    if (ins.getAttribute('data-ad-status') === 'filled' || ins.offsetHeight > 0) {
+      slot.hidden = false;
+      observer.disconnect();
+    }
+  });
+  observer.observe(ins, { attributes: true, childList: true, subtree: true });
+  // Safety: hide after a short delay if AdSense never fills (e.g. sandbox preview)
+  window.setTimeout(() => {
+    if (!slot.hidden) return;
+    if (!ins.getAttribute('data-ad-status')) slot.hidden = true;
+  }, 3000);
 }
 
 init();
